@@ -2,6 +2,7 @@ package com.apkupdater.ui.tv
 
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -23,6 +24,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,7 +40,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,10 +63,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.apkupdater.R
 import com.apkupdater.data.ui.AppInstalled
 import com.apkupdater.data.ui.AppUpdate
@@ -231,7 +238,7 @@ fun TvScreenHeader(
 	subtitle: String,
 	actions: @Composable RowScope.() -> Unit = {}
 ) = Row(
-	modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp),
+	modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
 	verticalAlignment = Alignment.CenterVertically
 ) {
 	Column(Modifier.weight(1f)) {
@@ -330,20 +337,36 @@ fun TvStatusPill(text: String, tone: TvTone = TvTone.Neutral) {
 enum class TvTone { Neutral, Accent, Attention }
 
 @Composable
-fun TvUpdating() = Row(
+fun TvUpdating(progress: Long = 0L, total: Long = 0L) = Row(
 	verticalAlignment = Alignment.CenterVertically,
 	horizontalArrangement = Arrangement.spacedBy(10.dp)
 ) {
-	CircularProgressIndicator(
-		modifier = Modifier.size(18.dp),
-		color = MaterialTheme.colorScheme.primary,
-		strokeWidth = 2.dp
-	)
-	Text(
-		androidx.compose.ui.res.stringResource(R.string.tv_updating),
-		style = MaterialTheme.typography.labelLarge,
-		color = MaterialTheme.colorScheme.onSurfaceVariant
-	)
+	val hasProgress = total > 0L && progress > 0L
+	if (hasProgress) {
+		val fraction = (progress.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+		CircularProgressIndicator(
+			progress = { fraction },
+			modifier = Modifier.size(18.dp),
+			color = MaterialTheme.colorScheme.primary,
+			strokeWidth = 2.dp
+		)
+		Text(
+			"${(fraction * 100).toInt()}%",
+			style = MaterialTheme.typography.labelLarge,
+			color = MaterialTheme.colorScheme.onSurfaceVariant
+		)
+	} else {
+		CircularProgressIndicator(
+			modifier = Modifier.size(18.dp),
+			color = MaterialTheme.colorScheme.primary,
+			strokeWidth = 2.dp
+		)
+		Text(
+			androidx.compose.ui.res.stringResource(R.string.tv_updating),
+			style = MaterialTheme.typography.labelLarge,
+			color = MaterialTheme.colorScheme.onSurfaceVariant
+		)
+	}
 }
 
 @Composable
@@ -682,37 +705,78 @@ fun TvMeta(text: String) = Text(
 
 
 /*
- * Row-aligned list scrolling. Compose reveals the focused *pill*, not the row
- * around it, so a row could hang past the panel edge. The viewport is trimmed
- * to whole rows (tvWholeRows) and this scrolls by whole rows, so a row is never
- * sliced: focus a row that does not fit and the list pages by exactly one row.
+ * Row-aligned list scrolling. Compose reveals the focused control (a 44dp pill),
+ * not the row around it, and on TV the default bring-into-view spec pivots every
+ * focused control to 30% of the viewport. Both slice rows at the panel edge and
+ * fight any manual row scrolling. Instead, install one bring-into-view spec that
+ * expands the focused control back to its enclosing row and asks Compose to scroll
+ * only until the whole row fits. Compose animates that single scroll itself — no
+ * competing scrollToItem calls and no post-scroll snap. Because the viewport is
+ * trimmed to whole rows (tvWholeRows), every landing position is on a row edge.
+ *
+ * wholeRowHeights lists the heights of focus targets that are a full row (a 56dp
+ * switch row or a 118dp link row); any other focus target is a control centered
+ * vertically inside a base-height row.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun rememberTvRowList(
+fun TvRowList(
+	modifier: Modifier = Modifier,
+	state: LazyListState = rememberLazyListState(),
 	row: Dp = TvDims.RowHeight,
-	spacing: Dp = TvDims.RowGap
-): Pair<LazyListState, (Int) -> Unit> {
-	val state = rememberLazyListState()
-	val scope = rememberCoroutineScope()
-	val pitch = with(LocalDensity.current) { (row + spacing).roundToPx() }
-	val gap = with(LocalDensity.current) { spacing.roundToPx() }
-
-	val onRowFocused: (Int) -> Unit = { index ->
-		val info = state.layoutInfo
-		val viewport = info.viewportEndOffset - info.viewportStartOffset
-		val rows = ((viewport + gap) / pitch).coerceAtLeast(1)
-		val item = info.visibleItemsInfo.firstOrNull { it.index == index }
-		val fullyVisible = item != null &&
-			item.offset >= info.viewportStartOffset &&
-			item.offset + item.size <= info.viewportEndOffset
-		if (!fullyVisible) {
-			// Below the viewport: make the row the last whole row. Above: the first.
-			val below = item == null || item.offset >= info.viewportEndOffset
-			val target = (if (below) index - (rows - 1) else index).coerceAtLeast(0)
-			scope.launch { state.scrollToItem(target, 0) }
+	spacing: Dp = TvDims.RowGap,
+	wholeRowHeights: List<Dp> = listOf(row),
+	content: LazyListScope.() -> Unit
+) {
+	val density = LocalDensity.current
+	val spec = remember(density, row, wholeRowHeights) {
+		with(density) {
+			TvRowBringIntoViewSpec(
+				rowHeightPx = row.roundToPx(),
+				wholeRowHeightsPx = wholeRowHeights.map { it.roundToPx() }
+			)
 		}
 	}
-	return state to onRowFocused
+	CompositionLocalProvider(LocalBringIntoViewSpec provides spec) {
+		LazyColumn(
+			state = state,
+			modifier = modifier.fillMaxSize().tvWholeRows(row, spacing),
+			verticalArrangement = Arrangement.spacedBy(spacing),
+			content = content
+		)
+	}
+}
+
+private class TvRowBringIntoViewSpec(
+	private val rowHeightPx: Int,
+	private val wholeRowHeightsPx: List<Int>
+) : BringIntoViewSpec {
+	override fun calculateScrollDistance(
+		offset: Float,
+		size: Float,
+		containerSize: Float
+	): Float {
+		val focusHeight = size.roundToInt()
+		val fullRowHeight = wholeRowHeightsPx.firstOrNull { it == focusHeight }
+		val rowTop: Float
+		val rowBottom: Float
+		if (fullRowHeight != null) {
+			rowTop = offset
+			rowBottom = offset + fullRowHeight
+		} else {
+			// The focus target is a control centered inside its row (a 44dp pill).
+			// Match Compose's integer-centering placement so the row edges stay pixel exact.
+			val inset = (rowHeightPx - focusHeight) / 2
+			rowTop = offset - inset
+			rowBottom = rowTop + rowHeightPx
+		}
+		return when {
+			rowTop >= 0f && rowBottom <= containerSize -> 0f
+			rowTop < 0f && rowBottom > containerSize -> 0f
+			abs(rowTop) < abs(rowBottom - containerSize) -> rowTop
+			else -> rowBottom - containerSize
+		}
+	}
 }
 
 /*

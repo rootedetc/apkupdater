@@ -47,12 +47,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.apkupdater.BuildConfig
 import com.apkupdater.data.ui.Screen
+import com.apkupdater.util.Badger
 import com.apkupdater.viewmodel.AppsViewModel
 import com.apkupdater.viewmodel.MainViewModel
 import com.apkupdater.viewmodel.SearchViewModel
 import com.apkupdater.viewmodel.SettingsViewModel
 import com.apkupdater.viewmodel.UpdatesViewModel
 import kotlinx.coroutines.delay
+import org.koin.compose.koinInject
 
 
 /*
@@ -69,11 +71,9 @@ fun TvShell(
 	searchViewModel: SearchViewModel,
 	settingsViewModel: SettingsViewModel
 ) {
-	val badges by mainViewModel.badges.collectAsStateWithLifecycle()
+	val badges by koinInject<Badger>().flow().collectAsStateWithLifecycle()
 	val entry by navController.currentBackStackEntryAsState()
 	val currentRoute = entry?.destination?.route ?: Screen.Updates.route
-	val firstItem = remember { FocusRequester() }
-	val launchRoute = remember { mainViewModel.getLastRoute() }
 
 	Row(
 		modifier = Modifier
@@ -88,8 +88,6 @@ fun TvShell(
 		TvNavRail(
 			currentRoute = currentRoute,
 			badges = badges,
-			initialRoute = launchRoute,
-			initialFocus = firstItem,
 			onSelect = { route -> mainViewModel.navigateTo(navController, route) }
 		)
 		Spacer(Modifier.width(36.dp))
@@ -104,19 +102,12 @@ fun TvShell(
 			)
 		}
 	}
-
-	LaunchedEffect(Unit) {
-		delay(250)
-		runCatching { firstItem.requestFocus() }
-	}
 }
 
 @Composable
 fun TvNavRail(
 	currentRoute: String,
 	badges: Map<String, String>,
-	initialRoute: String,
-	initialFocus: FocusRequester,
 	onSelect: (String) -> Unit
 ) {
 	val screens = listOf(Screen.Updates, Screen.Apps, Screen.Search, Screen.Settings)

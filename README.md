@@ -4,15 +4,15 @@
 engine, same sources, same scheduled checks — with the TV surface rebuilt for a remote and
 a sofa instead of a phone held in one hand.
 
-Forked from `rumboalla/apkupdater` at tag **3.0.3**. The phone UI is untouched and still the
+Forked from `rumboalla/apkupdater` (`3.x`, synced through `0.0.604-ci` / `69b6fcd`). The phone UI is untouched and still the
 default everywhere else; the TV UI takes over on Leanback devices and can be forced on from
 Settings.
 
 | | |
 | --- | --- |
 | Package | `com.apkupdater.tv` — installs alongside upstream, not over it |
-| Version | `3.0.3-tv.1` (versionCode 5201) |
-| Min / target SDK | 21 / 34 |
+| Version | `3.0.3-tv.2` (versionCode 5202) |
+| Min / target SDK | 23 / 36 |
 | License | GPL-3.0 |
 
 ## Screenshots
@@ -64,19 +64,20 @@ comfortably. This fork keeps the engine and replaces the surface.
 The rationale and the token/behaviour spec live in [PRODUCT.md](PRODUCT.md) and
 [DESIGN.md](DESIGN.md).
 
-Everything else is upstream: the seven sources, the WorkManager schedule, notifications,
-direct and root install, and the four route names (so notification intents still resolve).
+Everything else is upstream: the eight sources (including Google Play), the WorkManager
+schedule, notifications, direct and root install, and the four route names (so notification
+intents still resolve).
 
 ## Install
 
 ### Release APK
 
-Download `apkupdater-tv-3.0.3-tv.1.apk` from [Releases](../../releases) and open it on the
+Download the latest APK from [Releases](../../releases) and open it on the
 TV, or push it over ADB:
 
 ```bash
 adb connect <TV_IP>:5555
-adb install -r apkupdater-tv-3.0.3-tv.1.apk
+adb install -r apkupdater-tv-3.0.3-tv.2.apk
 ```
 
 On first run the app opens **Install unknown apps** and asks you to allow it — it needs that
@@ -99,7 +100,7 @@ The package is `com.apkupdater.tv`, so it does not replace `com.apkupdater` /
 
 ```bash
 export JAVA_HOME=/path/to/jdk17
-export ANDROID_HOME=/path/to/android-sdk     # platform 34, build-tools 34.0.0
+export ANDROID_HOME=/path/to/android-sdk     # platform 36, build-tools 36.0.0
 ./gradlew assembleRelease
 # -> app/build/outputs/apk/release/com.apkupdater.tv-release.apk
 ```
@@ -126,5 +127,5 @@ local testing but cannot update an installed copy signed with another key.
 
 ## License
 
-GPL-3.0, unchanged. Copyright &copy; 2016-2023 rumboalla; TV surface modifications
+GPL-3.0, unchanged. Copyright &copy; 2016-2024 rumboalla; TV surface modifications
 &copy; 2026 the fork's author. See [LICENSE](LICENSE).

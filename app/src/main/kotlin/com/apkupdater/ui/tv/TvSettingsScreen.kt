@@ -3,12 +3,9 @@ package com.apkupdater.ui.tv
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -82,18 +79,23 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 			title = stringResource(R.string.tab_settings),
 			subtitle = BuildConfig.VERSION_NAME
 		)
-		LazyColumn(
-						modifier = Modifier.fillMaxSize().tvWholeRows(TvDims.SettingRow, TvDims.SettingGap),
-			verticalArrangement = Arrangement.spacedBy(TvDims.SettingGap)
+		TvRowList(
+			row = TvDims.SettingRow,
+			spacing = TvDims.SettingGap,
+			wholeRowHeights = listOf(TvDims.SettingRow, TvDims.LinkRow)
 		) {
 			// The list content is memoized; reading tick inside it keeps every row
 			// tied to the preference writes above.
 			@Suppress("UNUSED_VARIABLE")
 			val listRevision = tick
-			item {
-				TvSection(stringResource(R.string.tv_section_interface))
+			fun settingItem(content: @Composable () -> Unit) {
+				item { content() }
 			}
-			item {
+			fun sectionItem(titleRes: Int) {
+				item { TvSection(stringResource(titleRes)) }
+			}
+			sectionItem(R.string.tv_section_interface)
+			settingItem {
 				TvCycleRow(
 					label = stringResource(R.string.theme),
 					value = when (viewModel.getTheme()) {
@@ -107,7 +109,7 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 					}
 				)
 			}
-			item {
+			settingItem {
 				TvSwitchRow(
 					label = stringResource(R.string.play_text_animations),
 					checked = viewModel.getPlayTextAnimations(),
@@ -118,7 +120,7 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 				)
 			}
 			if (!context.isAndroidTv()) {
-				item {
+				settingItem {
 					TvSwitchRow(
 						label = stringResource(R.string.settings_android_tv_ui),
 						checked = viewModel.getAndroidTvUi(),
@@ -130,10 +132,8 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 				}
 			}
 
-			item {
-				TvSection(stringResource(R.string.settings_sources))
-			}
-			item {
+			sectionItem(R.string.settings_sources)
+			settingItem {
 				TvSwitchRow(
 					label = stringResource(R.string.source_github),
 					checked = viewModel.getUseGitHub(),
@@ -143,7 +143,7 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 					}
 				)
 			}
-			item {
+			settingItem {
 				TvSwitchRow(
 					label = stringResource(R.string.source_gitlab),
 					checked = viewModel.getUseGitLab(),
@@ -153,7 +153,7 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 					}
 				)
 			}
-			item {
+			settingItem {
 				TvSwitchRow(
 					label = stringResource(R.string.source_apkmirror),
 					checked = viewModel.getUseApkMirror(),
@@ -163,7 +163,7 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 					}
 				)
 			}
-			item {
+			settingItem {
 				TvSwitchRow(
 					label = stringResource(R.string.source_fdroid),
 					checked = viewModel.getUseFdroid(),
@@ -173,7 +173,7 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 					}
 				)
 			}
-			item {
+			settingItem {
 				TvSwitchRow(
 					label = stringResource(R.string.source_izzy),
 					checked = viewModel.getUseIzzy(),
@@ -183,7 +183,7 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 					}
 				)
 			}
-			item {
+			settingItem {
 				TvSwitchRow(
 					label = stringResource(R.string.source_aptoide),
 					checked = viewModel.getUseAptoide(),
@@ -193,7 +193,7 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 					}
 				)
 			}
-			item {
+			settingItem {
 				TvSwitchRow(
 					label = stringResource(R.string.source_apkpure),
 					checked = viewModel.getUseApkPure(),
@@ -203,11 +203,19 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 					}
 				)
 			}
-
-			item {
-				TvSection(stringResource(R.string.settings_options))
+			settingItem {
+				TvSwitchRow(
+					label = stringResource(R.string.source_play) + " (Alpha)",
+					checked = viewModel.getUsePlay(),
+					onChange = {
+						viewModel.setUsePlay(it)
+						tick++
+					}
+				)
 			}
-			item {
+
+			sectionItem(R.string.settings_options)
+			settingItem {
 				TvSwitchRow(
 					label = stringResource(R.string.root_install),
 					checked = viewModel.getRootInstall(),
@@ -217,7 +225,7 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 					}
 				)
 			}
-			item {
+			settingItem {
 				TvSwitchRow(
 					label = stringResource(R.string.ignore_alpha),
 					checked = viewModel.getIgnoreAlpha(),
@@ -227,7 +235,7 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 					}
 				)
 			}
-			item {
+			settingItem {
 				TvSwitchRow(
 					label = stringResource(R.string.ignore_beta),
 					checked = viewModel.getIgnoreBeta(),
@@ -237,7 +245,7 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 					}
 				)
 			}
-			item {
+			settingItem {
 				TvSwitchRow(
 					label = stringResource(R.string.ignore_preRelease),
 					checked = viewModel.getIgnorePreRelease(),
@@ -247,7 +255,7 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 					}
 				)
 			}
-			item {
+			settingItem {
 				TvSwitchRow(
 					label = stringResource(R.string.use_safe_stores),
 					checked = viewModel.getUseSafeStores(),
@@ -257,11 +265,19 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 					}
 				)
 			}
-
-			item {
-				TvSection(stringResource(R.string.tv_section_schedule))
+			settingItem {
+				TvSwitchRow(
+					label = stringResource(R.string.settings_experimental_installer),
+					checked = viewModel.getNewInstaller(),
+					onChange = {
+						viewModel.setNewInstaller(it)
+						tick++
+					}
+				)
 			}
-			item {
+
+			sectionItem(R.string.tv_section_schedule)
+			settingItem {
 				TvSwitchRow(
 					label = stringResource(R.string.settings_alarm),
 					checked = viewModel.getEnableAlarm(),
@@ -271,7 +287,7 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 					}
 				)
 			}
-			item {
+			settingItem {
 				TvStepperRow(
 					label = stringResource(R.string.settings_hour),
 					value = "%02d:00".format(viewModel.getAlarmHour()),
@@ -285,7 +301,7 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 					}
 				)
 			}
-			item {
+			settingItem {
 				TvCycleRow(
 					label = stringResource(R.string.frequency),
 					value = when (viewModel.getAlarmFrequency()) {
@@ -300,10 +316,8 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 				)
 			}
 
-			item {
-				TvSection(stringResource(R.string.settings_utils))
-			}
-			item {
+			sectionItem(R.string.settings_utils)
+			settingItem {
 				TvLinkRow(
 					title = stringResource(R.string.tv_about),
 					body = stringResource(R.string.tv_about_body),
@@ -311,11 +325,18 @@ private fun TvSettingsPage(viewModel: SettingsViewModel, aboutRow: FocusRequeste
 					modifier = Modifier.focusRequester(aboutRow)
 				)
 			}
-			item {
+			settingItem {
 				TvLinkRow(
 					title = stringResource(R.string.copy_app_list),
 					body = stringResource(R.string.tv_copy_body),
 					onClick = { viewModel.copyAppList() }
+				)
+			}
+			settingItem {
+				TvLinkRow(
+					title = stringResource(R.string.copy_app_logs),
+					body = stringResource(R.string.tv_copy_logs_body),
+					onClick = { viewModel.copyAppLogs() }
 				)
 			}
 		}
@@ -337,10 +358,10 @@ private fun TvAboutPage(viewModel: SettingsViewModel, firstLink: FocusRequester)
 				)
 			}
 		)
-		LazyColumn(
-			state = rememberLazyListState(),
-			modifier = Modifier.fillMaxSize().tvWholeRows(TvDims.SettingRow, TvDims.SettingGap),
-			verticalArrangement = Arrangement.spacedBy(TvDims.SettingGap)
+		TvRowList(
+			row = TvDims.SettingRow,
+			spacing = TvDims.SettingGap,
+			wholeRowHeights = listOf(TvDims.SettingRow, TvDims.LinkRow)
 		) {
 			item {
 				TvLinkRow(

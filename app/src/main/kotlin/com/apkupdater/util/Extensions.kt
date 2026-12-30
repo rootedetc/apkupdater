@@ -34,14 +34,16 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.yield
 import okhttp3.OkHttpClient
 import java.security.MessageDigest
+import java.text.DecimalFormatSymbols
 import java.util.Calendar
+import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 
 // A clickable modifier that will disable the default ripple
-fun Modifier.clickableNoRipple(onClick: () -> Unit) =
+fun Modifier.clickableNoRipple(onClick: () -> Unit) = this.
 	clickable(MutableInteractionSource(), null, onClick = onClick)
 
 // Launches a coroutine and executes it inside the mutex
@@ -57,7 +59,7 @@ fun CoroutineScope.launchWithMutex(
 
 fun Boolean?.orFalse() = this ?: false
 
-fun PackageInfo.name(context: Context) = applicationInfo.loadLabel(context.packageManager).toString()
+fun PackageInfo.name(context: Context) = applicationInfo?.loadLabel(context.packageManager)?.toString() ?: ""
 
 fun Context.getAppIcon(packageName: String) = runCatching {
 	packageManager.getApplicationIcon(packageName)
@@ -66,7 +68,9 @@ fun Context.getAppIcon(packageName: String) = runCatching {
 	ContextCompat.getDrawable(this, R.drawable.ic_root)
 }
 
-fun Context.getAppName(packageName: String): String = packageManager.getPackageInfo(packageName, 0).name(this)
+fun Context.getAppName(packageName: String): String = runCatching {
+	packageManager.getPackageInfo(packageName, 0).name(this)
+}.getOrDefault("")
 
 inline fun <reified T> List<Flow<T>>.combine(crossinline block: suspend (Array<T>) -> Unit) =
 	combine(this) { block(it) }
@@ -85,10 +89,10 @@ fun ByteArray.toSha256(): String = MessageDigest
 
 fun PackageInfo.getSignature(): ByteArray = runCatching {
 	if (Build.VERSION.SDK_INT >= 28) {
-		signingInfo.apkContentsSigners[0].toByteArray()
+		signingInfo!!.apkContentsSigners[0].toByteArray()
 	} else {
 		@Suppress("DEPRECATION")
-		signatures[0].toByteArray()
+		signatures!![0].toByteArray()
 	}
 }.getOrDefault(ByteArray(0))
 
@@ -105,8 +109,7 @@ fun millisUntilHour(hour: Int): Long {
 }
 
 suspend fun AtomicBoolean.lock() {
-	while (get()) yield()
-	set(true)
+	while (!compareAndSet(false, true)) yield()
 }
 
 fun AtomicBoolean.unlock() = set(false)
@@ -153,3 +156,7 @@ fun OkHttpClient.Builder.addUserAgentInterceptor(agent: String) = addNetworkInte
 fun filterVersionTag(version: String) = version
 	.replace(Regex("^\\D*"), "")
 	//.replace(Regex("\\D+\$"), "") // In case we want to remove non-numeric at end too
+
+fun Float.to2f() = String
+	.format(Locale.getDefault(), "%.2f", this)
+	.replace('.', DecimalFormatSymbols.getInstance(Locale.getDefault()).decimalSeparator)

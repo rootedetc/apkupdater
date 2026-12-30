@@ -1,14 +1,23 @@
 package com.apkupdater.viewmodel
 
+import android.content.pm.PackageInstaller
 import androidx.lifecycle.viewModelScope
+import com.apkupdater.R
+import com.apkupdater.data.snack.TextSnack
+import com.apkupdater.data.ui.AppInstallStatus
 import com.apkupdater.data.ui.AppUpdate
 import com.apkupdater.data.ui.UpdatesUiState
 import com.apkupdater.data.ui.removeId
 import com.apkupdater.data.ui.setIsInstalling
+import com.apkupdater.data.ui.setProgress
 import com.apkupdater.prefs.Prefs
 import com.apkupdater.repository.UpdatesRepository
+import com.apkupdater.util.Badger
 import com.apkupdater.util.Downloader
+import com.apkupdater.util.InstallLog
 import com.apkupdater.util.SessionInstaller
+import com.apkupdater.util.SnackBar
+import com.apkupdater.util.Stringer
 import com.apkupdater.util.launchWithMutex
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,27 +27,45 @@ import kotlinx.coroutines.sync.Mutex
 
 
 class UpdatesViewModel(
-	private val mainViewModel: MainViewModel,
 	private val updatesRepository: UpdatesRepository,
 	private val installer: SessionInstaller,
 	private val prefs: Prefs,
-	downloader: Downloader
-) : InstallViewModel(mainViewModel, downloader, installer, prefs) {
+	private val badger: Badger,
+	downloader: Downloader,
+	private val snackBar: SnackBar,
+	private val stringer: Stringer,
+	installLog: InstallLog
+) : InstallViewModel(downloader, installer, prefs, snackBar, stringer, installLog) {
 
 	private val mutex = Mutex()
 	private val state = MutableStateFlow<UpdatesUiState>(UpdatesUiState.Loading)
 
 	init {
-		subscribeToInstallLog { log -> sendInstallSnack(state.value.updates(), log) }
+		subscribeToInstallStatus()
+		subscribeToInstallProgress { progress ->
+			state.value = UpdatesUiState.Success(state.value.mutableUpdates().setProgress(progress))
+		}
 	}
 
 	fun state(): StateFlow<UpdatesUiState> = state
 
 	fun refresh(load: Boolean = true) = viewModelScope.launchWithMutex(mutex, Dispatchers.IO) {
 		if (load) state.value = UpdatesUiState.Loading
-		mainViewModel.changeUpdatesBadge("")
+		badger.changeUpdatesBadge("")
 		updatesRepository.updates().collect {
 			setSuccess(it)
+		}
+	}
+
+	fun installAll() = viewModelScope.launchWithMutex(mutex, Dispatchers.IO) {
+		if(installer.checkPermission()) {
+			state.value.updates().forEach { update ->
+				if (state.value.updates().any { it.id == update.id && it.isInstalling }) return@forEach
+				state.value = UpdatesUiState.Success(state.value.mutableUpdates().setIsInstalling(update.id, true))
+				viewModelScope.launch(Dispatchers.IO) {
+					downloadAndInstall(update.id, update.packageName, update.link)
+				}
+			}
 		}
 	}
 
@@ -71,6 +98,15 @@ class UpdatesViewModel(
 		}
 	}
 
+	override fun sendInstallSnack(log: AppInstallStatus) {
+		if (log.snack) {
+			state.value.updates().find { log.id == it.id }?.let { app ->
+				val message = if (log.success) R.string.install_success else R.string.install_failure
+				snackBar.snackBar(viewModelScope, TextSnack(stringer.get(message, app.name)))
+			}
+		}
+	}
+
 	private fun List<AppUpdate>.filterIgnoredVersions(ignoredVersions: List<Int>) = this
 		.filter { !ignoredVersions.contains(it.id) }
 
@@ -78,7 +114,13 @@ class UpdatesViewModel(
 		.filterIgnoredVersions(prefs.ignoredVersions.get())
 		.let {
 			state.value = UpdatesUiState.Success(it)
-			mainViewModel.changeUpdatesBadge(it.size.toString())
+			badger.changeUpdatesBadge(
+				if (prefs.androidTvUi.get()) {
+					it.distinctBy { u -> u.packageName }.size.toString()
+				} else {
+					it.size.toString()
+				}
+			)
 		}
 
 }

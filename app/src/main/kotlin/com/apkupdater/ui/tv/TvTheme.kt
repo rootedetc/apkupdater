@@ -105,12 +105,12 @@ private val TvTypography = Typography(
 object TvDims {
 	/** Overscan-safe margin. TVs crop up to 5% of each edge. */
 	val ScreenHorizontal = 40.dp
-	val ScreenTop = 28.dp
-	val ScreenBottom = 20.dp
+	val ScreenTop = 22.dp
+	val ScreenBottom = 16.dp
 	val RailWidth = 200.dp
-	val RowHeight = 96.dp
-	val RowGap = 10.dp
-	val Icon = 64.dp
+	val RowHeight = 90.dp
+	val RowGap = 8.dp
+	val Icon = 56.dp
 
 	/** Settings rows ride the same whole-row rule at a shorter pitch. */
 	val SettingRow = 56.dp

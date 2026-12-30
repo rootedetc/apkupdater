@@ -1,9 +1,9 @@
 package com.apkupdater.repository
 
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.util.Log
+import androidx.core.net.toUri
 import com.apkupdater.data.apkmirror.AppExistsRequest
 import com.apkupdater.data.apkmirror.AppExistsResponseApk
 import com.apkupdater.data.apkmirror.AppExistsResponseData
@@ -11,6 +11,7 @@ import com.apkupdater.data.apkmirror.toAppUpdate
 import com.apkupdater.data.ui.ApkMirrorSource
 import com.apkupdater.data.ui.AppInstalled
 import com.apkupdater.data.ui.AppUpdate
+import com.apkupdater.data.ui.Link
 import com.apkupdater.data.ui.getApp
 import com.apkupdater.data.ui.getPackageNames
 import com.apkupdater.data.ui.getSignature
@@ -63,8 +64,8 @@ class ApkMirrorRepository(
         val result = (0 until a.size).map {
             AppUpdate(
                 name = h5[it].attr("title"),
-                link = "$baseUrl${h5[it].selectFirst("a")?.attr("href")}",
-                iconUri = Uri.parse("$baseUrl${img[it].attr("src")}".replace("=32", "=128")),
+                link = Link.Url("$baseUrl${h5[it].selectFirst("a")?.attr("href")}"),
+                iconUri = "$baseUrl${img[it].attr("src")}".replace("=32", "=128").toUri(),
                 version = "?",
                 oldVersion = "?",
                 versionCode = 0L,

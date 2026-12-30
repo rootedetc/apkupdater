@@ -27,7 +27,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Alignment.Companion.Start
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalTextInputService
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -100,7 +99,7 @@ fun SegmentedButtonSetting(
         SingleChoiceSegmentedButtonRow(Modifier.padding(8.dp).fillMaxWidth()) {
             options.forEachIndexed { index, label ->
                 SegmentedButton(
-                    shape = SegmentedButtonDefaults.shape(position = index, count = options.size),
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
                     onClick = {
                         position = index
                         setValue(position)
@@ -167,16 +166,14 @@ fun DropDownSetting(
         onExpandedChange = { expanded = !expanded },
         modifier = Modifier.align(CenterEnd).width(width.dp)
     ) {
-        CompositionLocalProvider(LocalTextInputService provides null) { // Disable Keyboard
-            OutlinedTextField(
-                readOnly = true,
-                value = selectedOptionText,
-                onValueChange = { setValue(options.indexOf(it)) },
-                modifier = Modifier.menuAnchor().clickable { expanded = !expanded },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                colors = ExposedDropdownMenuDefaults.textFieldColors()
-            )
-        }
+        OutlinedTextField(
+            readOnly = true,
+            value = selectedOptionText,
+            onValueChange = { setValue(options.indexOf(it)) },
+            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).clickable { expanded = !expanded },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            colors = ExposedDropdownMenuDefaults.textFieldColors()
+        )
         ExposedDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false }

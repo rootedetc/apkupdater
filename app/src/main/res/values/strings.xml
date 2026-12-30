@@ -17,11 +17,14 @@
     <string name="exclude_disabled_apps">Exclude Disabled Apps</string>
     <string name="include_disabled_apps">Include Disabled Apps</string>
     <string name="install_cd">Install App</string>
+    <string name="install_all">Install All</string>
     <string name="app_cd">App Icon</string>
     <string name="install_success">%1$s installed.</string>
     <string name="install_failure">%1$s failed to install.</string>
+    <string name="root_install_not_supported">Root install of this app is not supported.</string>
 
     // Settings
+    <string name="settings_experimental_installer">Use Experimental New Installer</string>
     <string name="settings_portrait_columns">Portrait Columns</string>
     <string name="settings_landscape_columns">Landscape Columns</string>
     <string name="play_text_animations">Play Text Animations</string>
@@ -47,6 +50,7 @@
     <string name="source_github" translatable="false">GitHub</string>
     <string name="source_gitlab" translatable="false">GitLab</string>
     <string name="source_apkpure" translatable="false">APKPure</string>
+    <string name="source_play" translatable="false">Play</string>
     <string name="about">About</string>
     <string name="frequency">Frequency</string>
     <string name="theme">Theme</string>
@@ -57,6 +61,7 @@
     <string name="about_donate">If you like the app, consider donating to a worthy cause.</string>
     <string name="copy_to_clipboard">Copy to clipboard</string>
     <string name="copy_app_list">Copy App List</string>
+    <string name="copy_app_logs">Copy App Logs</string>
 
     // Notifications
     <string name="notification_channel_name">Updates</string>
@@ -75,8 +80,13 @@
     <string name="tv_check_again">Check again</string>
     <string name="tv_update">Update</string>
     <string name="tv_skip_version">Skip this version</string>
+    <string name="tv_choose_source">Choose source</string>
+    <string name="tv_choose_source_body">Select which source to use for %1$s.</string>
+    <string name="tv_sources_matched">%1$d sources</string>
+    <string name="tv_newest">Newest</string>
+    <string name="tv_cancel">Cancel</string>
     <string name="tv_up_to_date_title">You\'re all caught up</string>
-    <string name="tv_up_to_date_body">New versions show up here as soon as GitHub, F-Droid, APKPure, Aptoide or ApkMirror publish them.</string>
+    <string name="tv_up_to_date_body">New versions show up here as soon as GitHub, GitLab, F-Droid, APKPure, Aptoide, ApkMirror or Play publish them.</string>
     <string name="tv_error_title">Couldn\'t check for updates</string>
     <string name="tv_error_body">A source didn\'t answer. Check the network, then try again.</string>
     <string name="tv_try_again">Try again</string>
@@ -96,7 +106,7 @@
     <string name="tv_apps_empty_title">Nothing to show</string>
     <string name="tv_apps_empty_body">Every installed app is filtered out. Turn a filter back on to see them.</string>
     <string name="tv_search_hint">Search apps</string>
-    <string name="tv_search_body">Type at least three characters. APKUpdater searches GitHub, F-Droid, APKPure, Aptoide and ApkMirror.</string>
+    <string name="tv_search_body">Type at least three characters. APKUpdater searches GitHub, GitLab, F-Droid, APKPure, Aptoide, ApkMirror and Play.</string>
     <string name="tv_search_results">%1$d results</string>
     <string name="tv_search_one_result">1 result</string>
     <string name="tv_search_no_matches">No matches</string>
@@ -106,6 +116,7 @@
     <string name="tv_link_source">Source code, releases, and issues.</string>
     <string name="tv_link_donate">Donate directly to the charity.</string>
     <string name="tv_copy_body">Copy the installed app list to the clipboard.</string>
+    <string name="tv_copy_logs_body">Copy app diagnostic logs to the clipboard.</string>
     <string name="tv_about">About</string>
     <string name="tv_back">Back to settings</string>
     <string name="tv_version">Version</string>
