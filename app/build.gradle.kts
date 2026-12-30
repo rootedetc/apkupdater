@@ -23,8 +23,8 @@ android {
         applicationId = "com.apkupdater.tv"
         minSdk = 23
         targetSdk = 36
-        versionCode = if (buildNumber.isEmpty()) 5202 else buildNumber.toInt()
-        versionName = if (buildNumber.isEmpty()) "3.0.3-tv.2" else "0.0.$buildNumber-tv"
+        versionCode = if (buildNumber.isEmpty()) 5203 else buildNumber.toInt()
+        versionName = if (buildNumber.isEmpty()) "3.0.3-tv.3" else "0.0.$buildNumber-tv"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
     }

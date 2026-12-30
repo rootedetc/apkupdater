@@ -2,6 +2,15 @@
 
 All notable changes to **APKUpdater TV** (`com.apkupdater.tv`) are documented in this file.
 
+## [3.0.3-tv.3] - 2026-12-30
+
+### Added
+- **GitHub self-update tracking**: Added `GitHubApp("com.apkupdater.tv", "rootedetc", "apkupdater")` so APKUpdaterTV checks `rootedetc/apkupdater` releases for its own updates.
+
+### Changed
+- **Renamed to APKUpdaterTV**: Updated the app name, TV shell title, and search helper text in the UI. Added a link to the fork's GitHub repository on the About page and kept the upstream repository link separately.
+- **Preserved existing settings**: Hardcoded the `KryptoPrefs` namespace to `"APKUpdater"` so renaming `app_name` does not reset preferences on upgrade.
+
 ## [3.0.3-tv.2] - 2026-12-30
 
 ### Upstream sync

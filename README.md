@@ -11,7 +11,7 @@ Settings.
 | | |
 | --- | --- |
 | Package | `com.apkupdater.tv` — installs alongside upstream, not over it |
-| Version | `3.0.3-tv.2` (versionCode 5202) |
+| Version | `3.0.3-tv.3` (versionCode 5203) |
 | Min / target SDK | 23 / 36 |
 | License | GPL-3.0 |
 
@@ -77,7 +77,7 @@ TV, or push it over ADB:
 
 ```bash
 adb connect <TV_IP>:5555
-adb install -r apkupdater-tv-3.0.3-tv.2.apk
+adb install -r apkupdater-tv-3.0.3-tv.3.apk
 ```
 
 On first run the app opens **Install unknown apps** and asks you to allow it — it needs that

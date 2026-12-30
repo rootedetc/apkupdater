@@ -1,6 +1,6 @@
 <resources>
 
-    <string name="app_name" translatable="false">APKUpdater</string>
+    <string name="app_name" translatable="false">APKUpdaterTV</string>
     <string name="tab_apps">Apps</string>
     <string name="tab_search">Search</string>
     <string name="tab_updates">Updates</string>
@@ -75,7 +75,7 @@
     </plurals>
 
     <!-- TV (10-foot) interface -->
-    <string name="tv_app_name">APKUpdater TV</string>
+    <string name="tv_app_name">APKUpdaterTV</string>
     <string name="tv_check_updates">Check for updates</string>
     <string name="tv_check_again">Check again</string>
     <string name="tv_update">Update</string>
@@ -106,7 +106,7 @@
     <string name="tv_apps_empty_title">Nothing to show</string>
     <string name="tv_apps_empty_body">Every installed app is filtered out. Turn a filter back on to see them.</string>
     <string name="tv_search_hint">Search apps</string>
-    <string name="tv_search_body">Type at least three characters. APKUpdater searches GitHub, GitLab, F-Droid, APKPure, Aptoide, ApkMirror and Play.</string>
+    <string name="tv_search_body">Type at least three characters. APKUpdaterTV searches GitHub, GitLab, F-Droid, APKPure, Aptoide, ApkMirror and Play.</string>
     <string name="tv_search_results">%1$d results</string>
     <string name="tv_search_one_result">1 result</string>
     <string name="tv_search_no_matches">No matches</string>

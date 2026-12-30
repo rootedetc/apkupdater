@@ -130,7 +130,7 @@ fun TvNavRail(
 			TvAppIcon(BuildConfig.APPLICATION_ID, 30.dp)
 			Spacer(Modifier.width(10.dp))
 			Text(
-				"APKUpdater",
+				stringResource(com.apkupdater.R.string.tv_app_name),
 				style = MaterialTheme.typography.titleMedium,
 				color = MaterialTheme.colorScheme.onBackground
 			)

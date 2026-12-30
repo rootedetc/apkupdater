@@ -365,10 +365,17 @@ private fun TvAboutPage(viewModel: SettingsViewModel, firstLink: FocusRequester)
 		) {
 			item {
 				TvLinkRow(
-					title = "GitHub - APKUpdater",
+					title = "GitHub - APKUpdaterTV",
 					body = stringResource(R.string.tv_link_source),
-					onClick = { uriHandler.openUri("https://github.com/rumboalla/apkupdater") },
+					onClick = { uriHandler.openUri("https://github.com/rootedetc/apkupdater") },
 					modifier = Modifier.focusRequester(firstLink)
+				)
+			}
+			item {
+				TvLinkRow(
+					title = "GitHub - APKUpdater (upstream)",
+					body = stringResource(R.string.tv_link_source),
+					onClick = { uriHandler.openUri("https://github.com/rumboalla/apkupdater") }
 				)
 			}
 			item {
